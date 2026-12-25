@@ -1,7 +1,7 @@
 import logging
 
 from django.conf import settings
-from django.core.exceptions import FieldError
+from django.core.exceptions import EmptyResultSet, FieldError
 from django.db import models
 from django.db.models import (
     BooleanField,
@@ -917,7 +917,10 @@ class Query:
             else:
                 try:
                     if settings.DEBUG:
-                        print(f"Generated statement: {qs.query!s}")
+                        try:
+                            print(f"Generated statement: {qs.query!s}")
+                        except EmptyResultSet:
+                            print("Generated statement: <empty result set>")
                     for row in qs:
                         yield {
                             values_names[k]: v

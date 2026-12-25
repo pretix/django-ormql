@@ -1,4 +1,5 @@
 import pytest
+from django.test import override_settings
 
 from django_ormql.exceptions import QueryNotSupported
 
@@ -180,3 +181,10 @@ def test_default_limit(engine_t1):
         default_limit=0,
     )
     assert list(res) == [{"title": "Lord of the rings"}]
+
+
+@pytest.mark.django_db
+@override_settings(DEBUG=True)
+def test_empty_result_set_with_debug(engine_t1):
+    assert list(engine_t1.query("SELECT title FROM products LIMIT 0")) == []
+    assert list(engine_t1.query("SELECT title FROM products WHERE id IN ()")) == []
